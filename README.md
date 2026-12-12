@@ -12,7 +12,7 @@ Everything is done on your Mac. Nothing is sent over the internet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/removal_steps_dark.png">
-  <img src="Assets/png/removal_steps_light.png" alt="Steps to replace select special characters into spaces.">
+  <img src="img/removal_steps_light.png" alt="Steps to replace select special characters into spaces.">
 </picture>
 
 ## What it does
