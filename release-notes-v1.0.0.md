@@ -6,11 +6,12 @@ spaces, so `my_vacation_photo.jpg` becomes `my vacation photo.jpg`.
 ## What it does
 
 - **Underscores, plus signs, and `%20`** become spaces.
-- **Hyphens and dots between words** become spaces too, so
-  `My.Movie.2020.mkv` becomes `My Movie 2020.mkv`.
+- **Hyphens, dots, and percent signs between words** become spaces too, so
+  `My.Movie.2020.mkv` becomes `My Movie 2020.mkv` and `you%can` becomes
+  `you can`.
 - **What should stay, stays.** File extensions, dates such as `2026-12-11`,
-  version numbers such as `v1.2`, and separators that already have spaces,
-  such as `Artist - Song`, are left as they are.
+  version numbers such as `v1.2`, percentages such as `50%`, and separators
+  that already have spaces, such as `Artist - Song`, are left as they are.
 - **Nothing is ever replaced.** If a new name is taken, a number is added, as
   in `photo 2.jpg`.
 - **Every rename is written down,** so you can put an old name back.

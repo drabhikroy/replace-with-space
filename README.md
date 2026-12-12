@@ -8,12 +8,13 @@
 Replace with Space turns the underscores, hyphens, and dots in file names back
 into real spaces, right from Finder.
 
-Everything runs on your Mac. No account is required and no server is used.
-Your files never leave your computer.
+Everything is done on your Mac. Nothing is sent over the internet.
+
+Everything is done on your Mac. Nothing is sent over the internet.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Assets/png/AppIcon-256.png">
-  <img src="Assets/png/AppIcon-Light-256.png" width="160" alt="The Replace with Space icon. The bottom of a document fills the top of the tile, and under it is the file name a_b.txt. A pink school eraser stands just above the underscore. The left end of the underscore is still orange, the rest is rubbed away, and small eraser shavings trail toward the b.">
+  <source media="(prefers-color-scheme: dark)" srcset="img/removal_steps_dark.png">
+  <img src="Assets/png/removal_steps_light.png" width="160" alt="Steps to replace select special characters into spaces.">
 </picture>
 
 ## What it does
@@ -27,12 +28,15 @@ notification tells you how many changed.
 | `my_vacation_photo.JPG` | `my vacation photo.JPG` |
 | `My.Movie.2020.mkv` | `My Movie 2020.mkv` |
 | `data%20export+final.csv` | `data export final.csv` |
+| `new_achievement-you%can+read.txt` | `new achievement you can read.txt` |
 | `Report-Final-2026-12-11.docx` | `Report Final 2026-12-11.docx` |
 | `Artist - Song_Title.mp3` | `Artist - Song Title.mp3` |
 
 - **Underscores, plus signs, and `%20`** always become spaces.
 - **Hyphens and dots** become spaces when they join two words. A run of them,
   such as `--`, counts as one.
+- **Percent signs** become spaces when they join two words, as in `you%can`.
+  After a number a percent sign means percent, so `50% off` keeps it.
 - **Extra spaces** are trimmed, so `a___b` becomes `a b` rather than `a   b`.
 - **A clean way out.** An uninstaller removes everything the installer added.
 
@@ -45,6 +49,7 @@ It leaves these alone:
 
 - File extensions, including two-part ones such as `.tar.gz`
 - Dates and version numbers, such as `2026-12-11` and `v1.2`
+- Percentages, such as `50%`
 - Separators that already have spaces around them, such as `Artist - Song`
 - Hidden files, whose names start with a dot
 - Anything inside a folder you select. Only the folder itself is renamed.
@@ -139,6 +144,8 @@ a shell script, `replace_with_space.sh`.
 2. It changes underscores, plus signs, and `%20` in the stem to spaces.
 3. It looks at each run of hyphens and dots, and turns it into a space when
    it sits between two words and is not part of a date or a version number.
+   A percent sign between two words becomes a space too, unless a number
+   comes right before it.
 4. It trims doubled spaces and spaces at either end.
 5. It renames the item with `mv -n`, which refuses to replace anything, and
    writes the old and new path to the log.

@@ -3,10 +3,11 @@
 # Replace with Space. The Finder Quick Action runs this script with the
 # selected files and folders as arguments.
 #
-# Underscores, plus signs, and %20 become spaces. A hyphen or dot becomes a
-# space when it joins two words. Extensions, dates, version numbers, and
-# separators that already have spaces around them are kept. Only the selected
-# items are renamed, never the contents of a selected folder.
+# Underscores, plus signs, and %20 become spaces. A hyphen, dot, or percent
+# sign becomes a space when it joins two words. Extensions, dates, version
+# numbers, percentages, and separators that already have spaces around them
+# are kept. Only the selected items are renamed, never the contents of a
+# selected folder.
 #
 # It runs under /bin/bash 3.2, the version macOS ships, so it avoids anything
 # newer such as associative arrays and ${var,,}.
@@ -62,6 +63,18 @@ clean() {
             fi
             c="$run"
             i=$j
+        elif [[ "$c" == "%" ]]; then
+            # A percent sign joining two words, as in "you%can", stands in
+            # for a space. After a number it means percent, as in "50% off",
+            # and is kept.
+            prev=""
+            next=""
+            (( i > 0 )) && prev="${s:i-1:1}"
+            (( i + 1 < n )) && next="${s:i+1:1}"
+            if [[ -n "$prev" && -n "$next" && "$prev" != " " && "$next" != " " && "$prev" != [0-9] ]]; then
+                c=" "
+            fi
+            i=$(( i + 1 ))
         else
             i=$(( i + 1 ))
         fi

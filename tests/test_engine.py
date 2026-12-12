@@ -76,6 +76,14 @@ class EngineTest(unittest.TestCase):
             "St. Louis_trip.pdf": "St. Louis trip.pdf",
         })
 
+    def test_percent_signs_between_words_become_spaces(self):
+        self.assert_renames({
+            "new_achievement-you%can+read.txt": "new achievement you can read.txt",
+            "Sale 50% off.pdf": "Sale 50% off.pdf",
+            "score_100%done.txt": "score 100%done.txt",
+            "%leading.txt": "%leading.txt",
+        })
+
     def test_extensions_are_kept(self):
         self.assert_renames({
             "backup_files.tar.gz": "backup files.tar.gz",
