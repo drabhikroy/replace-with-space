@@ -10,11 +10,9 @@ into real spaces, right from Finder.
 
 Everything is done on your Mac. Nothing is sent over the internet.
 
-Everything is done on your Mac. Nothing is sent over the internet.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/removal_steps_dark.png">
-  <img src="Assets/png/removal_steps_light.png" width="160" alt="Steps to replace select special characters into spaces.">
+  <img src="Assets/png/removal_steps_light.png" alt="Steps to replace select special characters into spaces.">
 </picture>
 
 ## What it does
