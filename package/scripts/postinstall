@@ -1,0 +1,39 @@
+#!/bin/bash
+#
+# Runs after the package is installed into the current user's home folder.
+# Two jobs are left. Finder only lists a Quick Action in its right-click menu
+# once macOS has a setting saying so, the same setting the checkbox under
+# Quick Actions, Customize writes, so this script adds that setting. Then it
+# tells macOS to reread its list of Quick Actions.
+
+set -u
+
+ENTRY="com.drabhikroy.replacewithspace.quickaction - Replace with Space - runWorkflowAsService"
+MODES='<dict><key>presentation_modes</key><dict><key>ContextMenu</key><true/><key>FinderPreview</key><true/><key>ServicesMenu</key><true/><key>TouchBar</key><false/></dict></dict>'
+
+# Both settings belong to the person installing, so every command runs as
+# that person. If Installer happens to run this script as root, the commands
+# are handed to the person logged in at the screen instead, so nothing lands
+# in the root account's settings.
+as_user() {
+    if [[ "$(/usr/bin/id -u)" -eq 0 ]]; then
+        local console uid
+        console="$(/usr/bin/stat -f %Su /dev/console)"
+        uid="$(/usr/bin/id -u "$console" 2>/dev/null)" || return 1
+        [[ -n "$console" && "$console" != "root" ]] || return 1
+        /bin/launchctl asuser "$uid" /usr/bin/sudo -u "$console" "$@"
+    else
+        "$@"
+    fi
+}
+
+# The setting is added only when it is missing. Someone who installs a newer
+# version after turning the Quick Action off keeps it off.
+if ! as_user /usr/bin/defaults read pbs NSServicesStatus 2>/dev/null | /usr/bin/grep -qF "\"$ENTRY\""; then
+    as_user /usr/bin/defaults write pbs NSServicesStatus -dict-add "$ENTRY" "$MODES" >/dev/null 2>&1 || true
+fi
+
+# A failed refresh is not a failed install. The Quick Action still appears
+# after the next login, so the result is ignored.
+as_user /System/Library/CoreServices/pbs -update >/dev/null 2>&1 || true
+exit 0

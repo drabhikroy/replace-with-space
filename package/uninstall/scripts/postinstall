@@ -1,0 +1,35 @@
+#!/bin/bash
+#
+# The whole job of the uninstall package. It carries no files, so Installer
+# only runs this script, in the account of the person who opened it. Every
+# path below is one the installer places, and nothing is found by searching,
+# so the script cannot reach a file the installer did not put there.
+
+set -u
+
+# The home folder comes from Directory Services rather than $HOME, because
+# Installer does not promise what environment a package script inherits.
+USER_NAME="$(/usr/bin/id -un)"
+USER_HOME="$(/usr/bin/dscl . -read "/Users/$USER_NAME" NFSHomeDirectory | /usr/bin/cut -d' ' -f2-)"
+
+if [[ -z "$USER_HOME" || "$USER_HOME" == "/" || ! -d "$USER_HOME" ]]; then
+    /usr/bin/printf 'The user home folder could not be found.\n' >&2
+    exit 1
+fi
+
+# The rename log stays. It is the only record of the old names if someone
+# needs to put a file back after uninstalling.
+for item in \
+    "Library/Services/Replace with Space.workflow" \
+    "Library/Application Support/Replace with Space"; do
+    /bin/rm -rf "${USER_HOME:?}/$item"
+done
+
+# Forgetting the install record keeps a later install from being treated as
+# an upgrade of files that are gone.
+/usr/sbin/pkgutil --volume "$USER_HOME" --forget com.drabhikroy.replacewithspace.pkg >/dev/null 2>&1 || true
+
+# Finder keeps listing a removed Quick Action until the Services list is
+# rebuilt.
+/System/Library/CoreServices/pbs -update >/dev/null 2>&1 || true
+exit 0

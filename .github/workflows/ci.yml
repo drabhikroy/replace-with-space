@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Checking out and testing needs nothing but read access. Stating that here
+# means a pull request from a fork cannot borrow a wider default token.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Engine tests and writing rules
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to a commit rather than a moving tag, which whoever controls the
+      # action repository could repoint at different code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check shell scripts
+        run: shellcheck -s bash src/replace_with_space.sh "Make Installer.command" package/scripts/postinstall package/uninstall/scripts/postinstall
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: House writing rules
+        run: python3 Scripts/standards_gate.py
+
+  macos:
+    name: Tests with the macOS shell
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check property lists
+        run: plutil -lint "workflow/Replace with Space.workflow/Contents/Info.plist" "workflow/Replace with Space.workflow/Contents/document.wflow"
+
+      # macOS runs the engine with Bash 3.2, which is older than the Bash on
+      # the Linux runner, so the tests run again here.
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
